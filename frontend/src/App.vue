@@ -54,6 +54,9 @@ const {
   search,
   searchDraft,
   category,
+  listDifficulty,
+  mastery,
+  favorite,
   selected,
   practice,
   openSelectedModule,
@@ -352,6 +355,30 @@ const {
                     {{ categoryName(c.name) }}
                   </option>
                 </select>
+              </label>
+              <label>
+                <span class="sr-only">筛选难度</span>
+                <select v-model="listDifficulty" @change="filter">
+                  <option value="">全部难度</option>
+                  <option value="基础">基础</option>
+                  <option value="进阶">进阶</option>
+                  <option value="高级">高级</option>
+                  <option value="专家">专家</option>
+                </select>
+              </label>
+              <label>
+                <span class="sr-only">筛选掌握度</span>
+                <select v-model="mastery" @change="filter">
+                  <option value="">全部掌握度</option>
+                  <option value="NEW">未开始</option>
+                  <option value="NO">不会</option>
+                  <option value="PARTIAL">模糊</option>
+                  <option value="YES">已掌握</option>
+                </select>
+              </label>
+              <label class="filter-check">
+                <input v-model="favorite" type="checkbox" @change="filter" />
+                <span>只看收藏</span>
               </label>
               <button type="submit">搜索</button>
             </form>

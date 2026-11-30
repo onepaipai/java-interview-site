@@ -3,6 +3,9 @@ import type { Ref } from 'vue';
 export interface LinkScope {
   category: Ref<string>;
   search: Ref<string>;
+  difficulty: Ref<string>;
+  mastery: Ref<string>;
+  favorite: Ref<boolean>;
   page: Ref<number>;
   acceptedHash: Ref<string>;
 }
@@ -17,6 +20,9 @@ export function createLinks(scope: LinkScope) {
     if (scope.search.value.trim()) {
       q.set('search', scope.search.value.trim());
     }
+    if (scope.difficulty.value) q.set('difficulty', scope.difficulty.value);
+    if (scope.mastery.value) q.set('mastery', scope.mastery.value);
+    if (scope.favorite.value) q.set('favorite', '1');
     if (p > 1) {
       q.set('page', String(p));
     }
@@ -30,12 +36,18 @@ export function createLinks(scope: LinkScope) {
     const global = source.searchParams.get('global') === '1';
     if (weak) q.set('weak', '1');
     if (global) q.set('global', '1');
+    const hasFilter = Boolean(
+      scope.search.value.trim() ||
+      scope.difficulty.value ||
+      scope.mastery.value ||
+      scope.favorite.value,
+    );
     return (
       (weak
         ? '#/search'
         : scope.category.value
           ? '#/module/' + scope.category.value
-          : scope.search.value.trim()
+          : hasFilter
             ? '#/search'
             : '#/catalog') + (q.size ? '?' + q : '')
     );
@@ -43,7 +55,15 @@ export function createLinks(scope: LinkScope) {
   function questionLink(id: number, p = scope.page.value) {
     const q = params(p);
     const source = new URL(scope.acceptedHash.value, location.origin);
-    if (!scope.category.value && scope.search.value.trim()) q.set('global', '1');
+    if (
+      !scope.category.value &&
+      (scope.search.value.trim() ||
+        scope.difficulty.value ||
+        scope.mastery.value ||
+        scope.favorite.value)
+    ) {
+      q.set('global', '1');
+    }
     if (source.searchParams.get('weak') === '1') q.set('weak', '1');
     if (source.searchParams.get('global') === '1') q.set('global', '1');
     return '#/question/' + id + (q.size ? '?' + q : '');

@@ -81,9 +81,23 @@ public class QuestionController {
     @RequestParam(defaultValue = "") String search,
     @RequestParam(defaultValue = "false") boolean global,
     @RequestParam(defaultValue = "false") boolean weak,
+    @RequestParam(defaultValue = "") String difficulty,
+    @RequestParam(defaultValue = "") String mastery,
+    @RequestParam(defaultValue = "false") boolean favorite,
     Authentication a
   ) {
-    return service.location(id, category, search, global, weak, auth.id(a), size);
+    return service.location(
+      id,
+      category,
+      search,
+      global,
+      weak,
+      difficulty,
+      mastery,
+      favorite,
+      auth.id(a),
+      size
+    );
   }
 
   @GetMapping("/questions/{id}")

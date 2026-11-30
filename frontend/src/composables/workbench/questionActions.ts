@@ -132,6 +132,10 @@ export function createQuestionActions(scope: QuestionActionScope) {
       if (currentUrl.searchParams.get('weak') === '1') query.set('weak', 'true');
       else if (currentUrl.searchParams.get('global') === '1') query.set('global', 'true');
       else if (scope.category.value) query.set('category', scope.category.value);
+      for (const key of ['difficulty', 'mastery', 'favorite']) {
+        const value = currentUrl.searchParams.get(key);
+        if (value) query.set(key, value);
+      }
       const r = await api<Page<QuestionSummary>>(
         '/questions?' + query,
         'GET',

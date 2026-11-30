@@ -9,6 +9,9 @@ export function useQuestionList() {
   const category = ref(''),
     search = ref(''),
     searchDraft = ref(''),
+    difficulty = ref(''),
+    mastery = ref(''),
+    favorite = ref(false),
     searched = ref(false);
   const searchGroups = computed(() => {
     const groups = new Map<number, { name: string; items: QuestionSummary[] }>();
@@ -29,6 +32,9 @@ export function useQuestionList() {
     category,
     search,
     searchDraft,
+    difficulty,
+    mastery,
+    favorite,
     searched,
     searchGroups,
     questionPreviews,

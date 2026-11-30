@@ -505,6 +505,17 @@ nav button.active {
 .filters label:first-child {
   flex: 2;
 }
+.filters .filter-check {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.filters .filter-check input {
+  width: auto;
+}
 .filters button {
   min-width: 65px;
 }

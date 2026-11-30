@@ -99,6 +99,9 @@ public class QuestionRepository {
     String search,
     boolean global,
     boolean weak,
+    String difficulty,
+    String mastery,
+    boolean favorite,
     long user,
     int size
   ) {
@@ -112,16 +115,24 @@ public class QuestionRepository {
     if (found.isEmpty()) throw new ResponseStatusException(NOT_FOUND, "题目不存在");
     if (!global && !weak && category == null) category = found.get(0);
     var args = new ArrayList<Object>();
+    args.add(user);
     String sql =
-      "SELECT q.id FROM questions q JOIN categories c ON c.id=q.category_id WHERE q.deleted=FALSE";
+      "SELECT q.id FROM questions q JOIN categories c ON c.id=q.category_id LEFT JOIN progress p ON p.question_id=q.id AND p.user_id=? WHERE q.deleted=FALSE";
     if (category != null) {
       sql += " AND q.category_id=?";
       args.add(category);
     }
+    if (!difficulty.isBlank()) {
+      sql += " AND q.difficulty=?";
+      args.add(difficulty);
+    }
+    if (!mastery.isBlank()) {
+      sql += " AND COALESCE(p.mastery,'NEW')=?";
+      args.add(mastery);
+    }
+    if (favorite) sql += " AND p.favorite=TRUE";
     if (weak) {
-      sql +=
-        " AND EXISTS(SELECT 1 FROM progress p WHERE p.question_id=q.id AND p.user_id=? AND p.mastery IN ('NO','PARTIAL'))";
-      args.add(user);
+      sql += " AND p.mastery IN ('NO','PARTIAL')";
     }
     List<Long> ids;
     if (search.isBlank()) ids = db.queryForList(

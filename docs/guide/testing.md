@@ -82,11 +82,11 @@ npm run build
 .\scripts\test-mysql.ps1
 ```
 
-此入口启动 `compose.test.yml` 的临时 MySQL，使用 13316 端口和内存数据目录；结束后只删除该测试 Compose 项目。测试库名必须以 `_test` 结尾，连接只允许 localhost/127.0.0.1。集成测试继承归档/恢复竞争、会话撤销、搜索定位、上传限额等回归，另验 MySQL 8.4、迁移和字符集。GitHub Actions 同样使用临时 MySQL 服务，并在 `mvn -B clean verify` 中执行 V1–V8 全量迁移；V8 用 `MODIFY evidence MEDIUMTEXT` 统一审核表列类型，避免 V7 的 `CLOB` 在 MySQL 8.4 上不兼容。CI 文件存在不代表它已经在远程运行。
+此入口启动 `compose.test.yml` 的临时 MySQL，使用 13316 端口和内存数据目录；结束后只删除该测试 Compose 项目。测试库名必须以 `_test` 结尾，连接只允许 localhost/127.0.0.1。集成测试继承归档/恢复竞争、会话撤销、搜索定位、上传限额等回归，另验 MySQL 8.4、迁移和字符集。GitHub Actions 同样使用临时 MySQL 服务，并在 `mvn -B clean verify` 中执行 V1–V9 全量迁移；V8 用 `MODIFY evidence MEDIUMTEXT` 统一审核表列类型，避免 V7 的 `CLOB` 在 MySQL 8.4 上不兼容，V9 验证学习进度的 next_review 字段。CI 文件存在不代表它已经在远程运行。
 
 运行器现同时执行 `DatabaseMySqlContentExamplesTest`，在真实 8.4 测试库运行同一组正文 SQL，并单独记录到 `backend/target/database-content-examples/mysql/`。缺少显式隔离配置时整类跳过，参数化方法在未展开时的跳过数可能按方法报告；不据此推断所有 SQL 已在 MySQL 通过。此检查仍不覆盖死锁、断电、复制与备份恢复实验。
 
-本机没有 `docker` 命令时，此入口和 `verify.ps1` 的 MySQL 门禁都无法启动隔离库；不得据此声称 MySQL 已通过，也不把跳过记成验证。发布前应在具备 Docker 与本机 Chrome 的环境重新执行 `.\scripts\verify.ps1`，并记录完整验证结果。本轮整理只运行了不依赖 Docker/Maven/npm 的结构与内容门禁。
+本机没有 `docker` 命令时，此入口和 `verify.ps1` 的 MySQL 门禁都无法启动隔离库；不得据此声称 MySQL 已通过，也不把跳过记成验证。发布前应在具备 Docker 与本机 Chrome 的环境重新执行 `.\scripts\verify.ps1`，并记录完整验证结果。CI 已在具备 Docker、MySQL 和 Chrome 的环境执行完整门禁；本地缺少对应依赖时，只能如实记录跳过项。
 
 ## 接口、内容与性能
 

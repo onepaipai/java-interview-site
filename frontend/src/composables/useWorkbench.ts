@@ -39,6 +39,9 @@ export function useWorkbench() {
     search,
     searchDraft,
     category,
+    difficulty: listDifficulty,
+    mastery,
+    favorite,
     searched,
     searchGroups,
     questionPreviews,
@@ -113,7 +116,15 @@ export function useWorkbench() {
   });
   const routeToken = () => routeSequence;
   const routeSignal = () => routeController?.signal;
-  const { params, listLink, questionLink } = createLinks({ category, search, page, acceptedHash });
+  const { params, listLink, questionLink } = createLinks({
+    category,
+    search,
+    difficulty: listDifficulty,
+    mastery,
+    favorite,
+    page,
+    acceptedHash,
+  });
   async function action(fn: () => Promise<void>, msg = '') {
     if (busy.value) {
       return;
@@ -235,6 +246,9 @@ export function useWorkbench() {
     category.value = url.searchParams.get('module') || '';
     search.value = url.searchParams.get('search') || '';
     searchDraft.value = search.value;
+    listDifficulty.value = url.searchParams.get('difficulty') || '';
+    mastery.value = url.searchParams.get('mastery') || '';
+    favorite.value = ['1', 'true'].includes(url.searchParams.get('favorite') || '');
     page.value = normalizePage(url.searchParams.get('page'));
     try {
       const cats = await api<Category[]>('/categories', 'GET', undefined, undefined, routeSignal);
@@ -272,7 +286,12 @@ export function useWorkbench() {
         if (moduleMatch) {
           category.value = moduleMatch[1];
         }
-        searched.value = url.pathname === '/search' || url.searchParams.get('weak') === '1';
+        searched.value =
+          url.pathname === '/search' ||
+          url.searchParams.get('weak') === '1' ||
+          url.searchParams.has('difficulty') ||
+          url.searchParams.has('mastery') ||
+          ['1', 'true'].includes(url.searchParams.get('favorite') || '');
         if (!match && category.value && !cats.some((c) => String(c.id) === category.value)) {
           throw new Error('模块不存在或已删除，请返回知识目录。');
         }
@@ -304,6 +323,10 @@ export function useWorkbench() {
               weak: String(url.searchParams.get('weak') === '1'),
             });
             if (category.value) locationScope.set('category', category.value);
+            for (const key of ['difficulty', 'mastery', 'favorite']) {
+              const value = url.searchParams.get(key);
+              if (value) locationScope.set(key, value);
+            }
             const isWeakRoute = url.searchParams.get('weak') === '1';
             let location;
             try {
@@ -322,8 +345,16 @@ export function useWorkbench() {
               }
               category.value = String(q.category_id);
               search.value = searchDraft.value = '';
+              const fallbackScope = new URLSearchParams({
+                size: String(PAGE_SIZE),
+                category: String(q.category_id),
+              });
+              for (const key of ['difficulty', 'mastery', 'favorite']) {
+                const value = url.searchParams.get(key);
+                if (value) fallbackScope.set(key, value);
+              }
               location = await api<{ page: number; index: number; total: number }>(
-                '/questions/' + q.id + '/location?size=' + PAGE_SIZE + '&category=' + q.category_id,
+                '/questions/' + q.id + '/location?' + fallbackScope,
                 'GET',
                 undefined,
                 undefined,
@@ -360,6 +391,9 @@ export function useWorkbench() {
             if (weakOnly) query.set('weak', 'true');
             if (globalSearch) query.set('global', 'true');
             if (category.value) query.set('category', category.value);
+            if (listDifficulty.value) query.set('difficulty', listDifficulty.value);
+            if (mastery.value) query.set('mastery', mastery.value);
+            if (favorite.value) query.set('favorite', 'true');
             return '/questions?' + query;
           };
           let result = await api<Page<QuestionSummary>>(
@@ -443,8 +477,18 @@ export function useWorkbench() {
   }
   async function filter() {
     const term = searchDraft.value.trim();
-    const path = category.value ? '#/module/' + category.value : term ? '#/search' : '#/catalog';
-    await go(path + (term ? '?' + new URLSearchParams({ search: term }) : ''));
+    const hasFilter = Boolean(term || listDifficulty.value || mastery.value || favorite.value);
+    const path = category.value
+      ? '#/module/' + category.value
+      : hasFilter
+        ? '#/search'
+        : '#/catalog';
+    const query = new URLSearchParams();
+    if (term) query.set('search', term);
+    if (listDifficulty.value) query.set('difficulty', listDifficulty.value);
+    if (mastery.value) query.set('mastery', mastery.value);
+    if (favorite.value) query.set('favorite', '1');
+    await go(path + (query.size ? '?' + query : ''));
   }
   async function showSearch() {
     await nextTick();
@@ -565,6 +609,9 @@ export function useWorkbench() {
     search,
     searchDraft,
     category,
+    listDifficulty,
+    mastery,
+    favorite,
     selected,
     practice,
     openSelectedModule: questions.openSelectedModule,

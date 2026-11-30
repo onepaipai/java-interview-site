@@ -62,7 +62,7 @@ public class QuestionService {
     boolean global,
     int size
   ) {
-    return location(id, category, search, global, false, 0, size);
+    return location(id, category, search, global, false, "", "", false, 0, size);
   }
 
   public Map<String, Integer> location(
@@ -74,7 +74,33 @@ public class QuestionService {
     long user,
     int size
   ) {
-    return repository.location(id, category, search, global, weak, user, size);
+    return location(id, category, search, global, weak, "", "", false, user, size);
+  }
+
+  public Map<String, Integer> location(
+    long id,
+    Long category,
+    String search,
+    boolean global,
+    boolean weak,
+    String difficulty,
+    String mastery,
+    boolean favorite,
+    long user,
+    int size
+  ) {
+    return repository.location(
+      id,
+      category,
+      search,
+      global,
+      weak,
+      difficulty,
+      mastery,
+      favorite,
+      user,
+      size
+    );
   }
 
   public Map<String, Object> list(

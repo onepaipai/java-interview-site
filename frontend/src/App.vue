@@ -124,25 +124,38 @@ const {
 <template>
   <div v-if="!ready" class="loading">正在加载…</div>
   <main v-else-if="!user" class="login">
-    <form class="login-card" @submit.prevent="login">
-      <div class="eyebrow">知识有序，回答有据</div>
-      <h1>知序</h1>
-      <p class="muted">按模块整理题目，随时查看与完善回答。</p>
-      <label
-        >账号<input v-model="username" autocomplete="username" required maxlength="40" />
-      </label>
-      <label
-        >密码<input
-          v-model="password"
-          type="password"
-          autocomplete="current-password"
-          required
-          maxlength="64"
-        />
-      </label>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <button class="primary" :disabled="busy">登录</button>
-    </form>
+    <div class="login-layout">
+      <section class="login-brand" aria-label="知序产品介绍">
+        <div class="eyebrow">知识有序，回答有据</div>
+        <h1>知序</h1>
+        <p>把面试准备拆成可执行的学习路径，今天知道该复习什么，下一次回答更有把握。</p>
+        <ul class="login-capabilities">
+          <li><strong>模块化题库</strong><span>按知识边界组织题目与完整解析</span></li>
+          <li><strong>复习闭环</strong><span>自评、笔记与间隔复习保持学习连续性</span></li>
+          <li><strong>团队可维护</strong><span>资料、题解与账号由管理端统一维护</span></li>
+        </ul>
+      </section>
+      <form class="login-card" @submit.prevent="login">
+        <div class="login-card-heading">
+          <strong>登录到知序</strong>
+          <span class="muted">继续你的学习进度</span>
+        </div>
+        <label
+          >账号<input v-model="username" autocomplete="username" required maxlength="40" />
+        </label>
+        <label
+          >密码<input
+            v-model="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            maxlength="64"
+          />
+        </label>
+        <p v-if="error" class="error" role="alert">{{ error }}</p>
+        <button class="primary" :disabled="busy">登录</button>
+      </form>
+    </div>
   </main>
   <div v-else :class="{ 'reader-open': !!selected && !editor }">
     <header>

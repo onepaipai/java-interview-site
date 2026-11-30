@@ -16,77 +16,6 @@
 .self-assessment p {
   font-size: 13px;
 }
-.learning-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 18px;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.learning-stat {
-  display: grid;
-  gap: 2px;
-  padding: 12px 16px;
-  border-right: 1px solid var(--border);
-}
-.learning-stat:last-child {
-  border-right: 0;
-}
-.learning-stat strong {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.learning-stat span {
-  color: var(--muted);
-  font-size: 12px;
-}
-.learning-categories {
-  margin-top: 18px;
-}
-.learning-section-heading,
-.learning-category-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.learning-section-heading {
-  margin-bottom: 10px;
-  font-size: 13px;
-}
-.learning-section-heading span,
-.learning-category-heading small {
-  color: var(--muted);
-  font-size: 12px;
-}
-.learning-category-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 24px;
-}
-.learning-category {
-  min-width: 0;
-}
-.learning-category-heading span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-}
-.learning-progress {
-  height: 4px;
-  margin-top: 6px;
-  overflow: hidden;
-  background: var(--surface-3);
-  border-radius: 2px;
-}
-.learning-progress span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  border-radius: inherit;
-}
 .resume-question {
   display: grid;
   gap: 5px;
@@ -257,16 +186,6 @@
   }
   .resume-question {
     max-width: 100%;
-  }
-  .learning-category-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .learning-stat {
-    padding: 10px 12px;
-  }
-  .learning-stat strong {
-    font-size: 18px;
   }
   .study-purpose > span {
     flex-basis: 100%;

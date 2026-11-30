@@ -76,10 +76,6 @@ onBeforeUnmount(() => {
 function isDue(nextReview: string | null): boolean {
   return !nextReview || new Date(nextReview).getTime() <= Date.now();
 }
-function categoryPercent(mastered: number, total: number): number {
-  if (total <= 0) return 0;
-  return Math.min(100, Math.round((mastered / total) * 100));
-}
 </script>
 <template>
   <section class="learning-home panel" aria-label="我的学习">
@@ -104,49 +100,6 @@ function categoryPercent(mastered: number, total: number): number {
       >
         开始学习 <span aria-hidden="true">→</span>
       </button>
-    </div>
-    <div v-if="stats" class="learning-summary">
-      <div class="learning-stat">
-        <strong>{{ stats.mastered }}</strong
-        ><span>已掌握</span>
-      </div>
-      <div class="learning-stat">
-        <strong>{{ stats.due }}</strong
-        ><span>今日到期</span>
-      </div>
-      <div class="learning-stat">
-        <strong>{{ stats.weak }}</strong
-        ><span>待复习</span>
-      </div>
-    </div>
-    <div v-if="stats?.categories.length" class="learning-categories">
-      <div class="learning-section-heading">
-        <strong>模块掌握度</strong><span>按题目数量排序</span>
-      </div>
-      <div class="learning-category-grid">
-        <div
-          v-for="category in stats.categories.slice(0, 6)"
-          :key="category.name"
-          class="learning-category"
-        >
-          <div class="learning-category-heading">
-            <span>{{ category.name }}</span
-            ><small>{{ category.mastered }} / {{ category.total }}</small>
-          </div>
-          <div
-            class="learning-progress"
-            role="progressbar"
-            :aria-label="category.name + '掌握进度'"
-            :aria-valuenow="categoryPercent(category.mastered, category.total)"
-            aria-valuemin="0"
-            aria-valuemax="100"
-          >
-            <span
-              :style="{ width: categoryPercent(category.mastered, category.total) + '%' }"
-            ></span>
-          </div>
-        </div>
-      </div>
     </div>
     <div v-if="statsError" class="inline-error" role="alert">
       学习统计加载失败：{{ statsError }}<button @click="loadStats">重试统计</button>

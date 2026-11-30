@@ -1,9 +1,9 @@
 :root {
-  --accent: #4338ca;
-  --accent-hover: #3730a3;
-  --accent-soft: #eef2ff;
-  --accent-muted: #6366f1;
-  --accent-ring: #a5b4fc;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-muted: #3b82f6;
+  --accent-ring: #93c5fd;
   --text: #263248;
   --muted: #657288;
   --border: #e1e5ec;
@@ -1594,49 +1594,6 @@ dialog::backdrop {
   padding: 24px;
   background: var(--surface-2);
 }
-.login-layout {
-  width: min(860px, 100%);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  align-items: center;
-  gap: 72px;
-}
-.login-brand {
-  max-width: 430px;
-}
-.login-brand h1 {
-  margin-top: 10px;
-  font-size: 36px;
-  letter-spacing: -1px;
-}
-.login-brand > p {
-  max-width: 380px;
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.8;
-}
-.login-capabilities {
-  display: grid;
-  gap: 14px;
-  margin: 30px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.login-capabilities li {
-  display: grid;
-  gap: 2px;
-  padding-left: 16px;
-  border-left: 2px solid var(--accent);
-}
-.login-capabilities strong {
-  font-size: 14px;
-  font-weight: 600;
-}
-.login-capabilities span {
-  color: var(--muted);
-  font-size: 13px;
-}
 .login-card {
   width: 380px;
   max-width: 100%;
@@ -1670,37 +1627,6 @@ dialog::backdrop {
 .login-card .error {
   padding: 10px;
   border-radius: 7px;
-}
-@media (max-width: 720px) {
-  .login-layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .login-brand,
-  .login-card {
-    width: 100%;
-    max-width: 380px;
-    margin: 0 auto;
-  }
-  .login-brand h1 {
-    font-size: 28px;
-  }
-  .login-brand > p {
-    margin-top: 8px;
-    font-size: 14px;
-    line-height: 1.65;
-  }
-  .login-capabilities {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-top: 18px;
-  }
-  .login-capabilities li {
-    padding-left: 9px;
-  }
-  .login-capabilities span {
-    font-size: 12px;
-  }
 }
 @media (max-width: 1150px) {
   .header-inner {

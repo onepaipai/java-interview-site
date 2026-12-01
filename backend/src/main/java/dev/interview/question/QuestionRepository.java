@@ -113,7 +113,14 @@ public class QuestionRepository {
       id
     );
     if (found.isEmpty()) throw new ResponseStatusException(NOT_FOUND, "题目不存在");
-    if (!global && !weak && category == null) category = found.get(0);
+    if (
+      !global &&
+      !weak &&
+      category == null &&
+      difficulty.isBlank() &&
+      mastery.isBlank() &&
+      !favorite
+    ) category = found.get(0);
     var args = new ArrayList<Object>();
     args.add(user);
     String sql =

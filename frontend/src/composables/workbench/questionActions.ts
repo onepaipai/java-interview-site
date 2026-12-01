@@ -90,8 +90,14 @@ export function createQuestionActions(scope: QuestionActionScope) {
     if (scope.selected.value) await scope.go('#/module/' + scope.selected.value.category_id);
   }
   async function paginate(delta: number) {
-    if (new URL(scope.acceptedHash.value, location.origin).searchParams.get('weak') === '1') {
-      await scope.go('#/search?weak=1&page=' + (scope.page.value + delta));
+    const currentUrl = new URL(scope.acceptedHash.value, location.origin);
+    if (currentUrl.searchParams.get('weak') === '1') {
+      const query = new URLSearchParams({ weak: '1', page: String(scope.page.value + delta) });
+      for (const key of ['difficulty', 'mastery', 'favorite']) {
+        const value = currentUrl.searchParams.get(key);
+        if (value) query.set(key, value);
+      }
+      await scope.go('#/search?' + query);
       return;
     }
     await scope.go(scope.listLink(scope.page.value + delta));
@@ -100,12 +106,20 @@ export function createQuestionActions(scope: QuestionActionScope) {
     const source = new URL(scope.acceptedHash.value, location.origin);
     if (source.searchParams.get('weak') === '1') {
       const query = new URLSearchParams({ weak: '1', page: String(scope.page.value) });
+      for (const key of ['difficulty', 'mastery', 'favorite']) {
+        const value = source.searchParams.get(key);
+        if (value) query.set(key, value);
+      }
       await scope.go('#/search?' + query);
       return;
     }
     if (source.searchParams.get('global') === '1') {
       const query = new URLSearchParams({ global: '1', page: String(scope.page.value) });
       if (scope.search.value) query.set('search', scope.search.value);
+      for (const key of ['difficulty', 'mastery', 'favorite']) {
+        const value = source.searchParams.get(key);
+        if (value) query.set(key, value);
+      }
       await scope.go('#/search?' + query);
       return;
     }

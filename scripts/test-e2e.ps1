@@ -34,7 +34,29 @@ try {
  }
  if(!$healthy){throw "Test services did not become ready; inspect $runPath"}
  Push-Location "$root/frontend"
- try {foreach($case in $Suite){npm run $case;if($LASTEXITCODE -ne 0){Write-Output "::error::E2E suite failed: $case（详见上方 npm run $case 输出）"; throw "E2E suite failed: $case"}}}finally{Pop-Location}
+ # 各套件的标准输出和错误输出先落到文件，结束后回显；失败时把错误输出末尾写成注解——CI 日志需要管理员权限才能查看，注解未登录也能读到。
+ $savedEncoding=[Console]::OutputEncoding
+ try {
+  # npm 输出按控制台编码解码：切成 UTF-8，中文报错才不会变成乱码；没有控制台时保持原样。
+  try {[Console]::OutputEncoding=[Text.Encoding]::UTF8}catch{}
+  foreach($case in $Suite){
+   $outLog="$runPath/suite-out.log";$errLog="$runPath/suite-err.log"
+   $suiteProcess=Start-Process npm.cmd -ArgumentList @('run',$case) -WorkingDirectory "$root/frontend" -NoNewWindow -PassThru -RedirectStandardOutput $outLog -RedirectStandardError $errLog
+   $suiteProcess.WaitForExit()
+   foreach($stream in @($outLog,$errLog)){Get-Content -LiteralPath $stream | ForEach-Object { Write-Output $_ }}
+   if($suiteProcess.ExitCode -ne 0){
+    # 报错通常在错误输出的最后几行；没有错误输出时退回标准输出的末尾。
+    $detail=@(Get-Content -LiteralPath $errLog | Where-Object { $_.Trim() } | Select-Object -Last 80) -join "`n"
+    if(!$detail){$detail=@(Get-Content -LiteralPath $outLog | Where-Object { $_.Trim() } | Select-Object -Last 40) -join "`n"}
+    $detail=($detail -replace "$([char]27)\[[0-9;]*[A-Za-z]",'').Replace('%','%25').Replace("`n",'%0A');if($detail.Length -gt 3500){$detail=$detail.Substring(0,3500)}
+    Write-Output "::error::E2E suite failed: $case（详见上方 npm run $case 输出）"
+    if($detail){Write-Output "::error::$detail"}
+    throw "E2E suite failed: $case"
+   }
+  }
+ } finally {
+  try {[Console]::OutputEncoding=$savedEncoding}catch{};Pop-Location
+ }
 } finally {
  foreach($process in @($webProcess,$backendProcess)){if($process -and !$process.HasExited){Stop-Process -Id $process.Id -ErrorAction SilentlyContinue}}
  foreach($name in $environmentNames){[Environment]::SetEnvironmentVariable($name,$saved[$name],'Process')}

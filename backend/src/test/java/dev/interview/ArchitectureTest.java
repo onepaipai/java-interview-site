@@ -195,7 +195,20 @@ class ArchitectureTest {
     index.snapshot();
     org.mockito.Mockito.clearInvocations(db);
     questions.list(user, "OriginalMarker", category, "", "", "", false, false, false, false, 1, 15);
-    questions.location(id, category, "OriginalMarker", false, 15);
+    questions.location(
+      id,
+      new QuestionService.LocationScope(
+        category,
+        "OriginalMarker",
+        false,
+        false,
+        "",
+        "",
+        false,
+        user,
+        15
+      )
+    );
     long scans = org.mockito.Mockito.mockingDetails(db)
       .getInvocations()
       .stream()

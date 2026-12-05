@@ -13,6 +13,13 @@ import org.springframework.web.server.ResponseStatusException;
 @Repository
 public class QuestionRepository {
 
+  /** 题目列表与定位共用的默认排序：按模块、题目顺序。 */
+  private static final String CATALOG_ORDER = " ORDER BY c.sort_order,c.id,q.sort_order,q.id";
+
+  /** 待复习队列排序：未排期的最急在前，已排期的按到期时间升序。列表与定位必须共用，否则页码错位。 */
+  private static final String REVIEW_ORDER =
+    " ORDER BY (p.next_review IS NULL) DESC,p.next_review,c.sort_order,c.id,q.sort_order,q.id";
+
   public Map<String, Object> snapshot(long user, boolean trash, int page, int size) {
     if (page < 1 || page > 100000 || size < 1 || size > 100) throw new IllegalArgumentException();
     var rows = db.queryForList(
@@ -93,72 +100,57 @@ public class QuestionRepository {
     );
   }
 
-  public Map<String, Integer> location(
-    long id,
-    Long category,
-    String search,
-    boolean global,
-    boolean weak,
-    String difficulty,
-    String mastery,
-    boolean favorite,
-    long user,
-    int size
-  ) {
-    validateSearch(search);
-    if (size < 1 || size > 100) throw new IllegalArgumentException();
+  public Map<String, Integer> location(long id, QuestionService.LocationScope scope) {
+    validateSearch(scope.search());
+    if (scope.size() < 1 || scope.size() > 100) throw new IllegalArgumentException();
     var found = db.queryForList(
       "SELECT category_id FROM questions WHERE id=? AND deleted=FALSE",
       Long.class,
       id
     );
     if (found.isEmpty()) throw new ResponseStatusException(NOT_FOUND, "题目不存在");
+    Long category = scope.category();
     if (
-      !global &&
-      !weak &&
+      !scope.global() &&
+      !scope.weak() &&
       category == null &&
-      difficulty.isBlank() &&
-      mastery.isBlank() &&
-      !favorite
+      scope.difficulty().isBlank() &&
+      scope.mastery().isBlank() &&
+      !scope.favorite()
     ) category = found.get(0);
     var args = new ArrayList<Object>();
-    args.add(user);
+    args.add(scope.user());
     String sql =
       "SELECT q.id FROM questions q JOIN categories c ON c.id=q.category_id LEFT JOIN progress p ON p.question_id=q.id AND p.user_id=? WHERE q.deleted=FALSE";
     if (category != null) {
       sql += " AND q.category_id=?";
       args.add(category);
     }
-    if (!difficulty.isBlank()) {
+    if (!scope.difficulty().isBlank()) {
       sql += " AND q.difficulty=?";
-      args.add(difficulty);
+      args.add(scope.difficulty());
     }
-    if (!mastery.isBlank()) {
+    if (!scope.mastery().isBlank()) {
       sql += " AND COALESCE(p.mastery,'NEW')=?";
-      args.add(mastery);
+      args.add(scope.mastery());
     }
-    if (favorite) sql += " AND p.favorite=TRUE";
-    if (weak) {
-      sql += " AND p.mastery IN ('NO','PARTIAL')";
+    if (scope.favorite()) sql += " AND p.favorite=TRUE";
+    if (scope.weak()) sql += " AND p.mastery IN ('NO','PARTIAL')";
+    // 待复习队列的定位页码必须与列表同一排序，否则从队列进入题目后会落错页
+    String order = CATALOG_ORDER;
+    if (scope.weak()) {
+      order = REVIEW_ORDER;
     }
     List<Long> ids;
-    if (search.isBlank()) ids = db.queryForList(
-      sql + " ORDER BY c.sort_order,c.id,q.sort_order,q.id",
-      Long.class,
-      args.toArray()
-    );
+    if (scope.search().isBlank()) ids = db.queryForList(sql + order, Long.class, args.toArray());
     else ids = QuestionSearchIndex.order(
-      db.queryForList(
-        sql + " ORDER BY c.sort_order,c.id,q.sort_order,q.id",
-        Long.class,
-        args.toArray()
-      ),
+      db.queryForList(sql + order, Long.class, args.toArray()),
       searchIndex.snapshot(),
-      search
+      scope.search()
     );
     int position = ids.indexOf(id);
     if (position < 0) throw new ResponseStatusException(NOT_FOUND, "当前筛选中没有该题目");
-    return Map.of("page", position / size + 1, "index", position, "total", ids.size());
+    return Map.of("page", position / scope.size() + 1, "index", position, "total", ids.size());
   }
 
   public Map<String, Object> list(
@@ -203,11 +195,9 @@ public class QuestionRepository {
     if (weak || due) where += " AND p.mastery IN ('NO','PARTIAL')";
     // 到期 = 弱项且未排期或排期时间已到；NULL 是存量弱项，视为立即到期
     if (due) where += " AND (p.next_review IS NULL OR p.next_review<=CURRENT_TIMESTAMP)";
-    String order = " ORDER BY c.sort_order,c.id,q.sort_order,q.id";
+    String order = CATALOG_ORDER;
     if (weak || due) {
-      // 复习队列：未排期的最急在前，已排期的按到期时间升序
-      order =
-        " ORDER BY (p.next_review IS NULL) DESC,p.next_review,c.sort_order,c.id,q.sort_order,q.id";
+      order = REVIEW_ORDER;
     }
     List<Long> ranked = null;
     var projection = searchIndex.snapshot();

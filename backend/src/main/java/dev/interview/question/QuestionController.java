@@ -88,15 +88,17 @@ public class QuestionController {
   ) {
     return service.location(
       id,
-      category,
-      search,
-      global,
-      weak,
-      difficulty,
-      mastery,
-      favorite,
-      auth.id(a),
-      size
+      new QuestionService.LocationScope(
+        category,
+        search,
+        global,
+        weak,
+        difficulty,
+        mastery,
+        favorite,
+        auth.id(a),
+        size
+      )
     );
   }
 

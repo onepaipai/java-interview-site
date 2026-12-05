@@ -127,11 +127,19 @@ class RegressionTest {
         );
         assertEquals(
           page,
-          questions.location(expected.get(page - 1), category, term, false, 1).get("page")
+          questions
+            .location(
+              expected.get(page - 1),
+              new QuestionService.LocationScope(category, term, false, false, "", "", false, 0, 1)
+            )
+            .get("page")
         );
       }
       assertThrows(org.springframework.web.server.ResponseStatusException.class, () ->
-        questions.location(metadata, category, term, false, 1)
+        questions.location(
+          metadata,
+          new QuestionService.LocationScope(category, term, false, false, "", "", false, 0, 1)
+        )
       );
       assertTrue(
         (
@@ -342,15 +350,85 @@ class RegressionTest {
       )
       .andExpect(status().isOk())
       .andExpect(jsonPath("$.page").value(2));
-    var filtered = questions.location(ids.get(15), category, "scope_probe_16", false, 15);
+    var filtered = questions.location(
+      ids.get(15),
+      new QuestionService.LocationScope(
+        category,
+        "scope_probe_16",
+        false,
+        false,
+        "",
+        "",
+        false,
+        0,
+        15
+      )
+    );
     assertEquals(1, filtered.get("page"));
     assertEquals(1, filtered.get("total"));
-    var global = questions.location(ids.get(15), null, "scope_probe_", true, 15);
+    var global = questions.location(
+      ids.get(15),
+      new QuestionService.LocationScope(null, "scope_probe_", true, false, "", "", false, 0, 15)
+    );
     assertEquals(2, global.get("page"));
     assertEquals(18, global.get("total"));
     assertThrows(org.springframework.web.server.ResponseStatusException.class, () ->
-      questions.location(ids.get(15), null, "no_match", false, 15)
+      questions.location(
+        ids.get(15),
+        new QuestionService.LocationScope(null, "no_match", false, false, "", "", false, 0, 15)
+      )
     );
+  }
+
+  @Test
+  void weakQueueLocationSharesTheDueFirstOrderOfTheList() throws Exception {
+    // 模块顺序靠前的两题排到第 3 天，靠后的两题排到第 1 天：到期顺序与模块顺序相反
+    long first = questions.category("queue_first_" + UUID.randomUUID());
+    long last = questions.category("queue_last_" + UUID.randomUUID());
+    String marker = "queue_probe_" + UUID.randomUUID().toString().replace("-", "");
+    long user = db.queryForObject("SELECT id FROM accounts WHERE username='admin'", Long.class);
+    var ids = new ArrayList<Long>();
+    for (long category : List.of(first, last)) {
+      for (int n = 1; n <= 2; n++) {
+        long id = questions.save(
+          null,
+          new QuestionService.Edit(
+            marker + ids.size(),
+            category,
+            "高级",
+            "队列参考回答",
+            n,
+            List.of(),
+            null
+          )
+        );
+        learning.progress(user, id, new LearningService.Progress("NO", false, "", true));
+        ids.add(id);
+      }
+    }
+    db.update(
+      "UPDATE progress SET next_review=? WHERE user_id=? AND question_id IN (?,?)",
+      new java.sql.Timestamp(System.currentTimeMillis() + 3L * 24 * 60 * 60 * 1000),
+      user,
+      ids.get(0),
+      ids.get(1)
+    );
+    // 列表按到期优先：模块靠后的两题在第 1 页，靠前的两题在第 2 页；定位必须给出相同页码
+    var page1 = (List<Map<String, Object>>) questions
+      .list(user, marker, null, "", "", "", false, true, false, false, 1, 2)
+      .get("items");
+    assertEquals(
+      List.of(ids.get(2), ids.get(3)),
+      page1
+        .stream()
+        .map(row -> ((Number) row.get("id")).longValue())
+        .toList()
+    );
+    var weak = new QuestionService.LocationScope(null, marker, false, true, "", "", false, user, 2);
+    assertEquals(1, questions.location(ids.get(2), weak).get("page"));
+    assertEquals(0, questions.location(ids.get(2), weak).get("index"));
+    assertEquals(2, questions.location(ids.get(0), weak).get("page"));
+    assertEquals(2, questions.location(ids.get(0), weak).get("index"));
   }
 
   @Test

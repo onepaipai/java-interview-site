@@ -55,30 +55,8 @@ public class QuestionService {
     return QuestionRepository.searchTerm(search);
   }
 
-  public Map<String, Integer> location(
-    long id,
-    Long category,
-    String search,
-    boolean global,
-    int size
-  ) {
-    return location(id, category, search, global, false, "", "", false, 0, size);
-  }
-
-  public Map<String, Integer> location(
-    long id,
-    Long category,
-    String search,
-    boolean global,
-    boolean weak,
-    long user,
-    int size
-  ) {
-    return location(id, category, search, global, weak, "", "", false, user, size);
-  }
-
-  public Map<String, Integer> location(
-    long id,
+  /** 题目定位的查询范围：与列表接口的筛选条件一一对应，按名传参避免多个同类型参数错位。 */
+  public record LocationScope(
     Long category,
     String search,
     boolean global,
@@ -88,19 +66,10 @@ public class QuestionService {
     boolean favorite,
     long user,
     int size
-  ) {
-    return repository.location(
-      id,
-      category,
-      search,
-      global,
-      weak,
-      difficulty,
-      mastery,
-      favorite,
-      user,
-      size
-    );
+  ) {}
+
+  public Map<String, Integer> location(long id, LocationScope scope) {
+    return repository.location(id, scope);
   }
 
   public Map<String, Object> list(

@@ -106,18 +106,20 @@ class RegressionTest {
       List<Long> expected = List.of(exact, prefix, body);
       for (int page = 1; page <= 3; page++) {
         var result = questions.list(
-          0,
-          term,
-          category,
-          "",
-          "",
-          "",
-          false,
-          false,
-          false,
-          false,
-          page,
-          1
+          new QuestionService.ListScope(
+            category,
+            term,
+            "",
+            "",
+            "",
+            false,
+            false,
+            false,
+            false,
+            0,
+            page,
+            1
+          )
         );
         assertEquals(3L, ((Number) result.get("total")).longValue());
         var rows = (List<Map<String, Object>>) result.get("items");
@@ -144,7 +146,22 @@ class RegressionTest {
       assertTrue(
         (
           (List<?>) questions
-            .list(0, term, category, "", "", "", false, false, false, false, 4, 1)
+            .list(
+              new QuestionService.ListScope(
+                category,
+                term,
+                "",
+                "",
+                "",
+                false,
+                false,
+                false,
+                false,
+                0,
+                4,
+                1
+              )
+            )
             .get("items")
         ).isEmpty()
       );
@@ -415,7 +432,22 @@ class RegressionTest {
     );
     // 列表按到期优先：模块靠后的两题在第 1 页，靠前的两题在第 2 页；定位必须给出相同页码
     var page1 = (List<Map<String, Object>>) questions
-      .list(user, marker, null, "", "", "", false, true, false, false, 1, 2)
+      .list(
+        new QuestionService.ListScope(
+          null,
+          marker,
+          "",
+          "",
+          "",
+          false,
+          true,
+          false,
+          false,
+          user,
+          1,
+          2
+        )
+      )
       .get("items");
     assertEquals(
       List.of(ids.get(2), ids.get(3)),
@@ -440,6 +472,20 @@ class RegressionTest {
       new QuestionService.Edit(marker, category, "高级", "排期参考回答", 0, List.of(), null)
     );
     long user = db.queryForObject("SELECT id FROM accounts WHERE username='admin'", Long.class);
+    var dueScope = new QuestionService.ListScope(
+      null,
+      marker,
+      "",
+      "",
+      "",
+      false,
+      false,
+      true,
+      false,
+      user,
+      1,
+      30
+    );
     int dueBefore = ((Number) learning.stats(user).get("due")).intValue();
     int weakBefore = ((Number) learning.stats(user).get("weak")).intValue();
     // PARTIAL 首次自评：次日到期，计入弱项与今日到期
@@ -458,14 +504,7 @@ class RegressionTest {
     // 刚自评的题排到明天：计入弱项，但不算今日到期
     assertEquals(weakBefore + 1, ((Number) learning.stats(user).get("weak")).intValue());
     assertEquals(dueBefore, ((Number) learning.stats(user).get("due")).intValue());
-    assertEquals(
-      0L,
-      (
-        (Number) questions
-          .list(user, marker, null, "", "", "", false, false, true, false, 1, 30)
-          .get("total")
-      ).longValue()
-    );
+    assertEquals(0L, ((Number) questions.list(dueScope).get("total")).longValue());
     // 排期时间流逝后进入今日到期队列
     db.update(
       "UPDATE progress SET next_review=CURRENT_TIMESTAMP WHERE user_id=? AND question_id=?",
@@ -473,26 +512,12 @@ class RegressionTest {
       id
     );
     assertEquals(dueBefore + 1, ((Number) learning.stats(user).get("due")).intValue());
-    assertEquals(
-      1L,
-      (
-        (Number) questions
-          .list(user, marker, null, "", "", "", false, false, true, false, 1, 30)
-          .get("total")
-      ).longValue()
-    );
+    assertEquals(1L, ((Number) questions.list(dueScope).get("total")).longValue());
     // 改 YES 后退出弱项与到期队列
     learning.progress(user, id, new LearningService.Progress("YES", false, "", true));
     assertEquals(dueBefore, ((Number) learning.stats(user).get("due")).intValue());
     assertEquals(weakBefore, ((Number) learning.stats(user).get("weak")).intValue());
-    assertEquals(
-      0L,
-      (
-        (Number) questions
-          .list(user, marker, null, "", "", "", false, false, true, false, 1, 30)
-          .get("total")
-      ).longValue()
-    );
+    assertEquals(0L, ((Number) questions.list(dueScope).get("total")).longValue());
   }
 
   @Test
@@ -613,18 +638,20 @@ class RegressionTest {
     long user = db.queryForObject("SELECT id FROM accounts WHERE username='admin'", Long.class);
     org.mockito.Mockito.clearInvocations(db);
     var page = questions.list(
-      user,
-      "",
-      null,
-      "",
-      "",
-      "senior-v1",
-      false,
-      false,
-      false,
-      false,
-      1,
-      15
+      new QuestionService.ListScope(
+        null,
+        "",
+        "",
+        "",
+        "senior-v1",
+        false,
+        false,
+        false,
+        false,
+        user,
+        1,
+        15
+      )
     );
     var batchCalls = org.mockito.Mockito.mockingDetails(db)
       .getInvocations()
@@ -648,18 +675,20 @@ class RegressionTest {
       (
         (List<?>) questions
           .list(
-            user,
-            "no_results_" + UUID.randomUUID(),
-            null,
-            "",
-            "",
-            "",
-            false,
-            false,
-            false,
-            false,
-            1,
-            15
+            new QuestionService.ListScope(
+              null,
+              "no_results_" + UUID.randomUUID(),
+              "",
+              "",
+              "",
+              false,
+              false,
+              false,
+              false,
+              user,
+              1,
+              15
+            )
           )
           .get("items")
       ).isEmpty()

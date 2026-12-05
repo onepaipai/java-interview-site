@@ -194,7 +194,22 @@ class ArchitectureTest {
     );
     index.snapshot();
     org.mockito.Mockito.clearInvocations(db);
-    questions.list(user, "OriginalMarker", category, "", "", "", false, false, false, false, 1, 15);
+    questions.list(
+      new QuestionService.ListScope(
+        category,
+        "OriginalMarker",
+        "",
+        "",
+        "",
+        false,
+        false,
+        false,
+        false,
+        user,
+        1,
+        15
+      )
+    );
     questions.location(
       id,
       new QuestionService.LocationScope(
@@ -238,7 +253,22 @@ class ArchitectureTest {
     assertEquals(
       1L,
       questions
-        .list(user, "OriginalMarker", category, "", "", "", false, false, false, false, 1, 15)
+        .list(
+          new QuestionService.ListScope(
+            category,
+            "OriginalMarker",
+            "",
+            "",
+            "",
+            false,
+            false,
+            false,
+            false,
+            user,
+            1,
+            15
+          )
+        )
         .get("total")
     );
     questions.save(
@@ -248,13 +278,43 @@ class ArchitectureTest {
     assertEquals(
       1L,
       questions
-        .list(user, "CommittedMarker", category, "", "", "", false, false, false, false, 1, 15)
+        .list(
+          new QuestionService.ListScope(
+            category,
+            "CommittedMarker",
+            "",
+            "",
+            "",
+            false,
+            false,
+            false,
+            false,
+            user,
+            1,
+            15
+          )
+        )
         .get("total")
     );
     assertEquals(
       0L,
       questions
-        .list(user, "OriginalMarker", category, "", "", "", false, false, false, false, 1, 15)
+        .list(
+          new QuestionService.ListScope(
+            category,
+            "OriginalMarker",
+            "",
+            "",
+            "",
+            false,
+            false,
+            false,
+            false,
+            user,
+            1,
+            15
+          )
+        )
         .get("total")
     );
   }

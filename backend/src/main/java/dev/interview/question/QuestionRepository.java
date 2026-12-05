@@ -102,7 +102,9 @@ public class QuestionRepository {
 
   public Map<String, Integer> location(long id, QuestionService.LocationScope scope) {
     validateSearch(scope.search());
-    if (scope.size() < 1 || scope.size() > 100) throw new IllegalArgumentException();
+    if (scope.size() < 1 || scope.size() > 100) {
+      throw new IllegalArgumentException();
+    }
     var found = db.queryForList(
       "SELECT category_id FROM questions WHERE id=? AND deleted=FALSE",
       Long.class,
@@ -153,59 +155,56 @@ public class QuestionRepository {
     return Map.of("page", position / scope.size() + 1, "index", position, "total", ids.size());
   }
 
-  public Map<String, Object> list(
-    long user,
-    String search,
-    Long category,
-    String difficulty,
-    String mastery,
-    String tag,
-    boolean favorite,
-    boolean weak,
-    boolean due,
-    boolean trash,
-    int page,
-    int size
-  ) {
-    validateSearch(search);
-    if (page < 1 || page > 100000 || size < 1 || size > 100) throw new IllegalArgumentException();
+  public Map<String, Object> list(QuestionService.ListScope scope) {
+    validateSearch(scope.search());
+    if (scope.page() < 1 || scope.page() > 100000 || scope.size() < 1 || scope.size() > 100) {
+      throw new IllegalArgumentException();
+    }
     var args = new ArrayList<Object>();
-    args.add(user);
-    args.add(trash);
+    args.add(scope.user());
+    args.add(scope.trash());
     String where =
       " FROM questions q JOIN categories c ON c.id=q.category_id LEFT JOIN progress p ON p.question_id=q.id AND p.user_id=? WHERE q.deleted=?";
-    if (category != null) {
+    if (scope.category() != null) {
       where += " AND q.category_id=?";
-      args.add(category);
+      args.add(scope.category());
     }
-    if (!difficulty.isBlank()) {
+    if (!scope.difficulty().isBlank()) {
       where += " AND q.difficulty=?";
-      args.add(difficulty);
+      args.add(scope.difficulty());
     }
-    if (!mastery.isBlank()) {
+    if (!scope.mastery().isBlank()) {
       where += " AND COALESCE(p.mastery,'NEW')=?";
-      args.add(mastery);
+      args.add(scope.mastery());
     }
-    if (!tag.isBlank()) {
+    if (!scope.tag().isBlank()) {
       where +=
         " AND EXISTS(SELECT 1 FROM question_tags qt JOIN tags t ON t.id=qt.tag_id WHERE qt.question_id=q.id AND t.name=?)";
-      args.add(tag);
+      args.add(scope.tag());
     }
-    if (favorite) where += " AND p.favorite=TRUE";
-    if (weak || due) where += " AND p.mastery IN ('NO','PARTIAL')";
+    if (scope.favorite()) {
+      where += " AND p.favorite=TRUE";
+    }
+    if (scope.weak() || scope.due()) {
+      where += " AND p.mastery IN ('NO','PARTIAL')";
+    }
     // 到期 = 弱项且未排期或排期时间已到；NULL 是存量弱项，视为立即到期
-    if (due) where += " AND (p.next_review IS NULL OR p.next_review<=CURRENT_TIMESTAMP)";
+    if (scope.due()) {
+      where += " AND (p.next_review IS NULL OR p.next_review<=CURRENT_TIMESTAMP)";
+    }
     String order = CATALOG_ORDER;
-    if (weak || due) {
+    if (scope.weak() || scope.due()) {
       order = REVIEW_ORDER;
     }
     List<Long> ranked = null;
     var projection = searchIndex.snapshot();
-    if (!search.isBlank()) ranked = QuestionSearchIndex.order(
-      db.queryForList("SELECT q.id" + where + order, Long.class, args.toArray()),
-      projection,
-      search
-    );
+    if (!scope.search().isBlank()) {
+      ranked = QuestionSearchIndex.order(
+        db.queryForList("SELECT q.id" + where + order, Long.class, args.toArray()),
+        projection,
+        scope.search()
+      );
+    }
     long total =
       ranked == null
         ? db.queryForObject("SELECT COUNT(*)" + where, Long.class, args.toArray())
@@ -215,25 +214,27 @@ public class QuestionRepository {
         ? null
         : ranked
             .stream()
-            .skip((long) (page - 1) * size)
-            .limit(size)
+            .skip((long) (scope.page() - 1) * scope.size())
+            .limit(scope.size())
             .toList();
     if (pageIds != null) {
-      if (pageIds.isEmpty()) return Map.of(
-        "items",
-        List.of(),
-        "total",
-        total,
-        "page",
-        page,
-        "size",
-        size
-      );
+      if (pageIds.isEmpty()) {
+        return Map.of(
+          "items",
+          List.of(),
+          "total",
+          total,
+          "page",
+          scope.page(),
+          "size",
+          scope.size()
+        );
+      }
       where += " AND q.id IN (" + String.join(",", Collections.nCopies(pageIds.size(), "?")) + ")";
       args.addAll(pageIds);
     }
-    args.add(size);
-    args.add(pageIds == null ? (page - 1) * size : 0);
+    args.add(scope.size());
+    args.add(pageIds == null ? (scope.page() - 1) * scope.size() : 0);
     var rows = db.queryForList(
       "SELECT q.id,q.title,q.category_id,q.difficulty,q.sort_order,q.version,CHAR_LENGTH(q.answer)>0 AS answered,COALESCE(c.archived_name,c.name) AS category,COALESCE(p.mastery,'NEW') AS mastery,COALESCE(p.favorite,FALSE) AS favorite,p.next_review" +
         where +
@@ -268,9 +269,9 @@ public class QuestionRepository {
     rows.forEach(row -> {
       long id = ((Number) row.get("id")).longValue();
       row.put("tags", pageTags.getOrDefault(id, List.of()));
-      row.put("preview", QuestionSearchIndex.excerpt(projection.get(id), search));
+      row.put("preview", QuestionSearchIndex.excerpt(projection.get(id), scope.search()));
     });
-    return Map.of("items", rows, "total", total, "page", page, "size", size);
+    return Map.of("items", rows, "total", total, "page", scope.page(), "size", scope.size());
   }
 
   static void validateSearch(String search) {

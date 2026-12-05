@@ -57,18 +57,20 @@ public class QuestionController {
     ) throw new ResponseStatusException(FORBIDDEN, "权限不足");
     return QuestionDtos.page(
       service.list(
-        auth.id(a),
-        search,
-        category,
-        difficulty,
-        mastery,
-        tag,
-        favorite,
-        weak,
-        due,
-        trash,
-        page,
-        size
+        new QuestionService.ListScope(
+          category,
+          search,
+          difficulty,
+          mastery,
+          tag,
+          favorite,
+          weak,
+          due,
+          trash,
+          auth.id(a),
+          page,
+          size
+        )
       )
     );
   }

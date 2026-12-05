@@ -72,10 +72,10 @@ public class QuestionService {
     return repository.location(id, scope);
   }
 
-  public Map<String, Object> list(
-    long user,
-    String search,
+  /** 题目列表的查询范围：与定位范围一样按名传参，避免 12 个零散参数错位。 */
+  public record ListScope(
     Long category,
+    String search,
     String difficulty,
     String mastery,
     String tag,
@@ -83,23 +83,13 @@ public class QuestionService {
     boolean weak,
     boolean due,
     boolean trash,
+    long user,
     int page,
     int size
-  ) {
-    return repository.list(
-      user,
-      search,
-      category,
-      difficulty,
-      mastery,
-      tag,
-      favorite,
-      weak,
-      due,
-      trash,
-      page,
-      size
-    );
+  ) {}
+
+  public Map<String, Object> list(ListScope scope) {
+    return repository.list(scope);
   }
 
   @Transactional

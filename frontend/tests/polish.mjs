@@ -42,6 +42,16 @@ try {
       const filterWidths=await page.locator('.filters select').evaluateAll(selects=>selects.map(select=>Math.round(select.getBoundingClientRect().width)));
       assert.equal(filterWidths.length,3);
       for(const filterWidth of filterWidths) assert.ok(filterWidth>=120,'筛选下拉框宽度 '+filterWidths.join(','));
+      // 721–1000px 的单行头部放不下带文字的搜索、配色按钮：导航和用户菜单文字不得被挤成多行
+      for(const tabletWidth of [721,768,900,1000,1001]) {
+        await page.setViewportSize({width:tabletWidth,height:900});
+        await page.waitForTimeout(200);
+        const wrapped=await page.locator('.header-inner > nav button, .user-menu button').evaluateAll(buttons=>buttons.filter(button=>{const range=document.createRange();range.selectNodeContents(button);return range.getClientRects().length>1;}).map(button=>button.textContent.trim()));
+        assert.deepEqual(wrapped,[],tabletWidth+'px 头部文字被挤成多行: '+wrapped.join(','));
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,tabletWidth+'px 页面横向溢出');
+      }
+      await page.setViewportSize({width,height});
+      await page.waitForTimeout(200);
       await page.goto(base+'/#/question/'+question.id);
       await page.locator('.reader').waitFor();
       let release,started;

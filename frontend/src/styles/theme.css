@@ -249,6 +249,17 @@ nav button.active {
   color: var(--accent);
   border-bottom-color: var(--accent);
 }
+/* 主导航文字不换行：空间不足时整条导航横向滚动，而不是把文字挤成竖排 */
+.header-inner > nav {
+  min-width: 0;
+  padding: 0 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.header-inner > nav > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 .navigation-toggle {
   border: 0;
   background: transparent;
@@ -291,6 +302,7 @@ nav button.active {
   max-width: 120px;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .workspace {
   display: grid;
@@ -2708,6 +2720,33 @@ dialog::backdrop {
   color: var(--text);
   font-size: 13px;
   line-height: 1.6;
+}
+
+/* 721–1000px 的单行放不下带文字的搜索、配色按钮和五个导航项：这两项只留图标，与 720px 以下一致。 */
+@media (min-width: 721px) and (max-width: 1000px) {
+  .header-inner {
+    gap: 9px;
+    padding: 0 18px;
+  }
+  .brand {
+    min-width: 0;
+  }
+  .search-launcher {
+    border: 0;
+    background: none;
+    padding: 7px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .search-launcher span {
+    display: none;
+  }
+  .theme-toggle-label {
+    display: none;
+  }
+  .header-inner > nav > button {
+    padding: 0 9px;
+  }
 }
 
 /* Keep short navigation labels intact on narrow readers. */

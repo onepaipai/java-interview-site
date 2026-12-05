@@ -44,6 +44,13 @@ const structuredAnswer = computed(() => props.rendered.includes('class="explanat
 const position = computed(() =>
   props.questionIndex < 0 ? 0 : (props.page - 1) * PAGE_SIZE + props.questionIndex + 1,
 );
+// 复习模式下范围名称与队列页标题“待复习”保持一致
+const scopeName = computed(() => {
+  if (props.reviewMode) {
+    return '待复习';
+  }
+  return props.scopeLabel;
+});
 const noteDraft = ref(props.note);
 const notePending = ref(false);
 const noteHasDraft = ref(false);
@@ -279,7 +286,7 @@ const emit = defineEmits<{
   </div>
   <nav class="reader-navigation" aria-label="当前题目导航">
     <button @click="emit('back')">{{ backLabel }}</button>
-    <span>{{ scopeLabel }} · {{ position }} / {{ total }}</span>
+    <span>{{ scopeName }} · {{ position }} / {{ total }}</span>
     <div v-if="reviewMode" class="actions">
       <button class="primary" @click="emit('step', 1)">继续下一题 →</button>
     </div>

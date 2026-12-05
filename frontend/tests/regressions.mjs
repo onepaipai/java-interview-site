@@ -115,6 +115,8 @@ try {
         await page.locator('.reader').waitFor();
         await page.locator('.reader-navigation').getByRole('button', { name: '继续下一题 →' }).waitFor();
         assert.match(page.url(), new RegExp('#/question/' + pool[0].id + '\\?weak=1'));
+        // 复习模式的位置文案与队列页标题一致，而不是“搜索结果”
+        assert.match(await page.locator('.reader-navigation span').innerText(), /^待复习 · [1-9]\d* \/ \d+$/);
         await page.getByRole('group', { name: '掌握程度' }).getByRole('button', { name: '已掌握' }).click();
         await page.locator('.self-assessment button[aria-pressed="true"]').filter({ hasText: '已掌握' }).waitFor();
         await page.locator('.reader-navigation').getByRole('button', { name: '继续下一题 →' }).click();

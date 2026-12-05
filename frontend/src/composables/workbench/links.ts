@@ -1,4 +1,5 @@
 import type { Ref } from 'vue';
+import { parseHash } from '../../lib/navigation';
 
 export interface LinkScope {
   category: Ref<string>;
@@ -31,7 +32,7 @@ export function createLinks(scope: LinkScope) {
   function listLink(p = scope.page.value) {
     const q = params(p);
     if (scope.category.value) q.delete('module');
-    const source = new URL(scope.acceptedHash.value, location.origin);
+    const source = parseHash(scope.acceptedHash.value);
     const weak = source.searchParams.get('weak') === '1';
     const global = source.searchParams.get('global') === '1';
     if (weak) q.set('weak', '1');
@@ -54,7 +55,7 @@ export function createLinks(scope: LinkScope) {
   }
   function questionLink(id: number, p = scope.page.value) {
     const q = params(p);
-    const source = new URL(scope.acceptedHash.value, location.origin);
+    const source = parseHash(scope.acceptedHash.value);
     if (
       !scope.category.value &&
       (scope.search.value.trim() ||
@@ -65,7 +66,7 @@ export function createLinks(scope: LinkScope) {
       q.set('global', '1');
     }
     if (source.searchParams.get('weak') === '1') q.set('weak', '1');
-    if (source.searchParams.get('global') === '1') q.set('global', '1');
+    // global 不从来源 URL 继承：兜底定位退回模块后上下文已是模块，带上它会让刷新时又回到全库范围
     return '#/question/' + id + (q.size ? '?' + q : '');
   }
   return { params, listLink, questionLink };

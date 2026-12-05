@@ -67,9 +67,70 @@ try {
       await page.getByRole('button', { name: '返回', exact: true }).click();
       await page.locator('.reader').waitFor();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      if (width === 1440) {
+        const csrf = await (await context.request.get(base + '/api/csrf')).json();
+        const saveProgress = async (question, data) => {
+          const response = await context.request.put(base + '/api/questions/' + question.id + '/progress', {
+            data, headers: { [csrf.headerName]: csrf.token },
+          });
+          assert.ok(response.ok(), 'progress ' + question.id + ' -> ' + response.status());
+        };
+        // 筛选“未开始”后自评，再回到这道题：题目已不满足筛选，兜底定位应退回模块范围而不是报错
+        const filterCategory = categories[categories.length - 2];
+        const freshList = await get('/questions?category=' + filterCategory.id + '&mastery=NEW&size=1');
+        if (freshList.items.length) {
+          const fresh = freshList.items[0];
+          const original = await get('/questions/' + fresh.id);
+          await page.goto(base + '/#/module/' + filterCategory.id + '?mastery=NEW');
+          await page.locator('.question-row').first().waitFor();
+          await page.locator('.question-row').first().click();
+          await page.locator('.reader').waitFor();
+          await page.getByRole('group', { name: '掌握程度' }).getByRole('button', { name: '已掌握' }).click();
+          await page.locator('.self-assessment button[aria-pressed="true"]').filter({ hasText: '已掌握' }).waitFor();
+          await page.reload();
+          await page.locator('.reader-navigation span').filter({ hasText: /· [1-9]/ }).waitFor();
+          assert.equal(await page.locator('.feedback.error').count(), 0);
+          assert.doesNotMatch(page.url(), /mastery=NEW/);
+          await saveProgress(original, { mastery: original.mastery, favorite: original.favorite, note: original.note, reviewed: false });
+        }
+        // 待复习队列：weak=1 贯穿队列页与题目页，自评退出队列后仍能继续下一题
+        const pool = (await get('/questions?size=3&category=' + categories[1].id)).items;
+        const originals = [];
+        for (const question of pool) {
+          originals.push(await get('/questions/' + question.id));
+          await saveProgress(question, { mastery: 'NO', favorite: question.favorite, note: '', reviewed: true });
+        }
+        let queuePage = 1;
+        for (;;) {
+          const rows = (await get('/questions?weak=true&size=15&page=' + queuePage)).items;
+          if (rows.some(q => q.id === pool[0].id)) break;
+          assert.ok(rows.length, 'queue item missing');
+          queuePage++;
+        }
+        await page.goto(base + '/#/search?weak=1&page=' + queuePage);
+        await page.locator('.question-row').filter({ hasText: pool[0].title }).waitFor();
+        assert.match(page.url(), /#\/search\?weak=1/);
+        assert.equal(await page.locator('.section-head h1').innerText(), '待复习');
+        await page.locator('.question-row').filter({ hasText: pool[0].title }).click();
+        await page.locator('.reader').waitFor();
+        await page.locator('.reader-navigation').getByRole('button', { name: '继续下一题 →' }).waitFor();
+        assert.match(page.url(), new RegExp('#/question/' + pool[0].id + '\\?weak=1'));
+        await page.getByRole('group', { name: '掌握程度' }).getByRole('button', { name: '已掌握' }).click();
+        await page.locator('.self-assessment button[aria-pressed="true"]').filter({ hasText: '已掌握' }).waitFor();
+        await page.locator('.reader-navigation').getByRole('button', { name: '继续下一题 →' }).click();
+        // 三题同批复评且类别顺序一致：到期队列里 pool[1] 紧跟 pool[0]
+        await page.waitForURL(new RegExp('#/question/' + pool[1].id + '\\?weak=1'));
+        assert.equal((await get('/questions/' + pool[0].id)).mastery, 'YES');
+        await page.locator('.reader-navigation').getByRole('button', { name: '返回题目列表' }).click();
+        await page.locator('.question-row').first().waitFor();
+        assert.match(page.url(), /#\/search\?weak=1/);
+        for (const original of originals) {
+          await saveProgress(original, { mastery: original.mastery, favorite: original.favorite, note: original.note, reviewed: false });
+        }
+      }
       await page.screenshot({ path: 'test-results/regressions/' + name + '.png' });
       assert.deepEqual(errors, []);
-      console.log(name + ': senior content, direct/stale/fractional pages, module/global navigation and editor chunks PASS');
+      console.log(name + ': senior content, direct/stale/fractional pages, module/global navigation, filtered fallback, review queue and editor chunks PASS');
     } finally { await context.close(); }
   }
 } finally { await browser.close(); }

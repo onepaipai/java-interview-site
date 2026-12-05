@@ -8,7 +8,7 @@ import ConfirmDialog from './components/ConfirmDialog.vue';
 import PasswordSettings from './components/PasswordSettings.vue';
 import QuestionDetail from './components/QuestionDetail.vue';
 import CatalogHome from './components/CatalogHome.vue';
-import { categoryName, masteryLabels } from './lib/display';
+import { categoryName, difficulties, masteryLabels } from './lib/display';
 import { PAGE_SIZE } from './lib/navigation';
 import { trapDialogTab } from './lib/dialog';
 import { useTheme } from './lib/theme';
@@ -360,10 +360,7 @@ const {
                 <span class="sr-only">筛选难度</span>
                 <select v-model="listDifficulty" @change="filter">
                   <option value="">全部难度</option>
-                  <option value="基础">基础</option>
-                  <option value="进阶">进阶</option>
-                  <option value="高级">高级</option>
-                  <option value="专家">专家</option>
+                  <option v-for="d in difficulties" :key="d" :value="d">{{ d }}</option>
                 </select>
               </label>
               <label>

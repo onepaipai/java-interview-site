@@ -8,7 +8,8 @@ import GlobalSearch from '../components/GlobalSearch.vue';
 import { readSetting, saveSetting, readScrollPositions, saveScrollPositions } from '../lib/storage';
 import { copyCodeButton } from '../lib/clipboard';
 import { api, ApiError } from '../lib/api';
-import { normalizePage, pageWithinTotal, PAGE_SIZE } from '../lib/navigation';
+import { normalizePage, pageWithinTotal, PAGE_SIZE, parseHash } from '../lib/navigation';
+import { difficulties, masteryLabels } from '../lib/display';
 import type { Question, QuestionSummary, Category, Page } from '../lib/types';
 import { useSession } from './useSession';
 import { useLearning } from './useLearning';
@@ -236,7 +237,7 @@ export function useWorkbench() {
     acceptedHash.value = hash;
     moduleNavigation.value?.close();
     extraDirty.value = false;
-    const url = new URL(hash.slice(1) || '/catalog', location.origin);
+    const url = parseHash(hash);
     loading.value = true;
     error.value = '';
     selected.value = null;
@@ -246,8 +247,15 @@ export function useWorkbench() {
     category.value = url.searchParams.get('module') || '';
     search.value = url.searchParams.get('search') || '';
     searchDraft.value = search.value;
+    // URL 里的筛选值只接受下拉框给出的选项：非法值会让下拉框空白且列表为空，用户看不出原因
     listDifficulty.value = url.searchParams.get('difficulty') || '';
+    if (!difficulties.includes(listDifficulty.value)) {
+      listDifficulty.value = '';
+    }
     mastery.value = url.searchParams.get('mastery') || '';
+    if (!Object.keys(masteryLabels).includes(mastery.value)) {
+      mastery.value = '';
+    }
     favorite.value = ['1', 'true'].includes(url.searchParams.get('favorite') || '');
     page.value = normalizePage(url.searchParams.get('page'));
     try {
@@ -345,14 +353,24 @@ export function useWorkbench() {
               }
               category.value = String(q.category_id);
               search.value = searchDraft.value = '';
+              // 兜底只保留题目当前仍满足的筛选：掌握度、收藏会随自评变化，
+              // 题目已不满足时带着原条件重试必然再次 404
+              if (listDifficulty.value !== q.difficulty) {
+                listDifficulty.value = '';
+              }
+              if (mastery.value !== q.mastery) {
+                mastery.value = '';
+              }
+              if (!q.favorite) {
+                favorite.value = false;
+              }
               const fallbackScope = new URLSearchParams({
                 size: String(PAGE_SIZE),
                 category: String(q.category_id),
               });
-              for (const key of ['difficulty', 'mastery', 'favorite']) {
-                const value = url.searchParams.get(key);
-                if (value) fallbackScope.set(key, value);
-              }
+              if (listDifficulty.value) fallbackScope.set('difficulty', listDifficulty.value);
+              if (mastery.value) fallbackScope.set('mastery', mastery.value);
+              if (favorite.value) fallbackScope.set('favorite', 'true');
               location = await api<{ page: number; index: number; total: number }>(
                 '/questions/' + q.id + '/location?' + fallbackScope,
                 'GET',

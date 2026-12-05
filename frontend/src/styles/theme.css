@@ -500,10 +500,12 @@ nav button.active {
 }
 .filters label {
   flex: 1;
-  min-width: 0;
+  /* 下拉框要放得下“全部掌握度”这类默认项，不能被挤到只剩箭头 */
+  min-width: 120px;
 }
 .filters label:first-child {
   flex: 2;
+  min-width: 0;
 }
 .filters .filter-check {
   display: flex;
@@ -511,6 +513,7 @@ nav button.active {
   flex-direction: row;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   white-space: nowrap;
 }
 .filters .filter-check input {
@@ -1800,7 +1803,8 @@ dialog::backdrop {
     flex-basis: 100%;
   }
   .filters label {
-    flex: 1;
+    /* 基准宽度让三个下拉框按两列换行，而不是在一行里被压扁 */
+    flex: 1 1 120px;
   }
   .filters button {
     min-width: 65px;

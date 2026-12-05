@@ -1,7 +1,7 @@
 import { computed } from 'vue';
 import type { Ref } from 'vue';
 import { api } from '../../lib/api';
-import { PAGE_SIZE } from '../../lib/navigation';
+import { PAGE_SIZE, parseHash } from '../../lib/navigation';
 import type { Page, Question, QuestionSummary } from '../../lib/types';
 
 export interface QuestionActionScope {
@@ -44,16 +44,13 @@ export function createQuestionActions(scope: QuestionActionScope) {
         reviewed,
       });
       if (scope.selected.value?.id === question.id) Object.assign(scope.selected.value, patch);
-      if (
-        scope.acceptedHash.value.includes('weak=1') &&
-        patch.mastery &&
-        patch.mastery !== 'NO' &&
-        patch.mastery !== 'PARTIAL'
-      ) {
-        const index = scope.items.value.findIndex((item) => item.id === question.id);
-        if (index >= 0) {
-          scope.items.value.splice(index, 1);
-          scope.total.value = Math.max(0, scope.total.value - 1);
+      // 待复习队列里自评后只同步列表项的掌握度，不移除当前题：它要留在原位，
+      // “继续下一题”才能接着走；列表会在下一次路由应用时整体刷新。
+      const inReviewQueue = parseHash(scope.acceptedHash.value).searchParams.get('weak') === '1';
+      if (inReviewQueue && patch.mastery) {
+        const item = scope.items.value.find((item) => item.id === question.id);
+        if (item) {
+          item.mastery = patch.mastery;
         }
       }
     }, message);
@@ -90,7 +87,7 @@ export function createQuestionActions(scope: QuestionActionScope) {
     if (scope.selected.value) await scope.go('#/module/' + scope.selected.value.category_id);
   }
   async function paginate(delta: number) {
-    const currentUrl = new URL(scope.acceptedHash.value, location.origin);
+    const currentUrl = parseHash(scope.acceptedHash.value);
     if (currentUrl.searchParams.get('weak') === '1') {
       const query = new URLSearchParams({ weak: '1', page: String(scope.page.value + delta) });
       for (const key of ['difficulty', 'mastery', 'favorite']) {
@@ -103,7 +100,7 @@ export function createQuestionActions(scope: QuestionActionScope) {
     await scope.go(scope.listLink(scope.page.value + delta));
   }
   async function returnToList() {
-    const source = new URL(scope.acceptedHash.value, location.origin);
+    const source = parseHash(scope.acceptedHash.value);
     if (source.searchParams.get('weak') === '1') {
       const query = new URLSearchParams({ weak: '1', page: String(scope.page.value) });
       for (const key of ['difficulty', 'mastery', 'favorite']) {
@@ -142,7 +139,7 @@ export function createQuestionActions(scope: QuestionActionScope) {
       const token = scope.routeToken();
       const query = new URLSearchParams({ size: String(PAGE_SIZE), page: String(nextPage) });
       if (scope.search.value) query.set('search', scope.search.value);
-      const currentUrl = new URL(scope.acceptedHash.value, location.origin);
+      const currentUrl = parseHash(scope.acceptedHash.value);
       if (currentUrl.searchParams.get('weak') === '1') query.set('weak', 'true');
       else if (currentUrl.searchParams.get('global') === '1') query.set('global', 'true');
       else if (scope.category.value) query.set('category', scope.category.value);

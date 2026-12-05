@@ -57,3 +57,4 @@ export const masteryLabels: Record<string, string> = {
   PARTIAL: '模糊',
   YES: '已掌握',
 };
+export const difficulties = ['基础', '进阶', '高级', '专家'];

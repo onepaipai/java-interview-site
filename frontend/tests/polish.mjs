@@ -36,6 +36,12 @@ try {
       const category=categories.find(c=>c.question_count>15);
       const first=await (await context.request.get(base+'/api/questions?size=15&category='+category.id)).json();
       const question=first.items[14];
+      // 筛选栏三个下拉框在任何视口下都要有可用宽度：曾被挤到只剩箭头
+      await page.goto(base+'/#/module/'+category.id);
+      await page.locator('.question-row').first().waitFor();
+      const filterWidths=await page.locator('.filters select').evaluateAll(selects=>selects.map(select=>Math.round(select.getBoundingClientRect().width)));
+      assert.equal(filterWidths.length,3);
+      for(const filterWidth of filterWidths) assert.ok(filterWidth>=120,'筛选下拉框宽度 '+filterWidths.join(','));
       await page.goto(base+'/#/question/'+question.id);
       await page.locator('.reader').waitFor();
       let release,started;

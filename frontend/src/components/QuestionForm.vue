@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import MarkdownEditor from './MarkdownEditor.vue';
-import { categoryName } from '../lib/display';
+import { categoryName, difficulties } from '../lib/display';
 import type { Category, Question } from '../lib/types';
 defineProps<{
   editing: Question | null;
@@ -24,7 +24,6 @@ const emit = defineEmits<{
   questionUploading: [boolean];
   answerUploading: [boolean];
 }>();
-const difficulties = ['基础', '进阶', '高级', '专家'];
 </script>
 <template>
   <section class="editor panel">

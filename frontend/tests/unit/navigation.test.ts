@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { normalizePage, pageWithinTotal } from '../../src/lib/navigation';
+import { normalizePage, pageWithinTotal, parseHash } from '../../src/lib/navigation';
 import { categoryGroup, categoryName } from '../../src/lib/display';
 
 describe('bookmark and module metadata boundaries', () => {
+  it('reads query parameters of hash routes', () => {
+    // 哈希路由的 ? 落在 # 之后：直接 new URL 会把它算进 fragment，查询参数读不到
+    expect(parseHash('#/search?weak=1').searchParams.get('weak')).toBe('1');
+    expect(parseHash('#/question/7?global=1&search=x').searchParams.get('global')).toBe('1');
+    expect(parseHash('#/question/7?global=1&search=x').pathname).toBe('/question/7');
+    expect(parseHash('').pathname).toBe('/catalog');
+  });
   it('rejects fractional, negative and malformed page numbers', () => {
     for (const input of [null, '', '0', '-1', '1.5', 'NaN', 'Infinity', 'hello'])
       expect(normalizePage(input)).toBe(1);

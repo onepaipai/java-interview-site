@@ -161,10 +161,10 @@ public class KnowledgeIndex {
     // Remove publication boilerplate before splitting so a long reference block cannot
     // leak into later fragments. Full source preview still reads the original content.
     String indexedContent = QuestionSearch.withoutReferences(source.content());
-    String fingerprint = KnowledgeService.digest(source.title() + "\n" + indexedContent);
+    String fingerprint = KnowledgeText.digest(source.title() + "\n" + indexedContent);
     if (fingerprint.equals(previous)) return;
     remove(source.key());
-    var chunks = KnowledgeService.split(indexedContent);
+    var chunks = KnowledgeText.split(indexedContent);
     var rows = new ArrayList<Object[]>();
     for (int n = 0; n < chunks.size(); n++) rows.add(new Object[] {
       source.key(),

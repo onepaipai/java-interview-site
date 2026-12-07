@@ -1,6 +1,9 @@
 import { createApp } from 'vue';
 import App from './App.vue';
 import './styles/theme.css';
+import './styles/workspace.css';
+import './styles/editor.css';
+import './styles/responsive.css';
 import './styles/theme-dark.css';
 import './styles/navigation.css';
 import 'highlight.js/styles/github.css';

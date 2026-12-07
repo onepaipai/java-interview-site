@@ -33,7 +33,7 @@ docker compose ps
 bash deploy/check.sh
 ```
 
-首次拉取镜像/依赖需要网络。后端镜像现在以项目根目录为构建上下文，包含题包和接口契约并执行 Maven 测试。正式交付前运行 `scripts/verify.ps1` 和 `scripts/package-release.ps1`；发布入口要求 MySQL 和浏览器检查通过，验证记录缺项或源码/产物摘要变化时拒绝打包。
+首次拉取镜像/依赖需要网络。后端镜像以项目根目录为构建上下文，包含题包和接口契约。交付前由 CI 执行格式、契约、内容与构建检查（见 [验证指南](testing.md)）。
 
 宿主机访问 http://127.0.0.1:8088/api/health 应返回 UP。
 数据库使用 MySQL 8.4，字符集 utf8mb4，Flyway 初始化数据表。
@@ -124,4 +124,4 @@ docker compose down 保留卷；不要使用 down -v，后者会删除题库和�
 
 管理员可读取 `/api/admin/metrics` 的聚合计数、耗时和可用 AI 槽位，不返回密钥、提示词或账号标识。`/api/admin/publications/status` 对比业务库答案与发布基线，列出人工答案差异；只读，不执行覆盖。内容审核台账见 `content/explanations/review-ledger.json`。
 
-[接口契约](../openapi.json)明确摘要/详情、管理员边界、CSRF、版本冲突、容量及超时语义。普通列表不再用于全量备份；`snapshot-question-bank.ps1` 已切换为管理员完整快照接口。
+[接口契约](../openapi.json)明确摘要/详情、管理员边界、CSRF、版本冲突、容量及超时语义。全量备份走管理员完整快照接口 `/api/admin/snapshot/questions`。

@@ -28,7 +28,6 @@ for (const entry of manifest.entries) {
     example: unchanged ? baseline.example : { status: 'pending', evidence: [] },
     factualReview: unchanged ? baseline.factualReview : { status: 'pending', applicableVersion: '', evidence: [], reviewer: '' },
     manualMerge: unchanged ? baseline.manualMerge : 'not-assessed',
-    history: unchanged ? (baseline.history || []) : [...(baseline?.history || []), ...(baseline ? [{answerSha256:baseline.answerSha256,title:baseline.title,example:baseline.example,factualReview:baseline.factualReview,manualMerge:baseline.manualMerge}] : [])],
   });
 }
 const ledger = {

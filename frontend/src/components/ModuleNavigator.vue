@@ -157,8 +157,7 @@ defineExpose({ open, close });
           :aria-expanded="expanded.has(group.name)"
           @click="toggle(group.name)"
         >
-          <span>{{ group.name }}</span
-          ><small>{{ group.items.length }}</small
+          <span>{{ group.name }}</span><small>{{ group.items.length }}</small
           ><span class="rail-chevron" :class="{ open: expanded.has(group.name) }">›</span>
         </button>
         <div v-if="expanded.has(group.name)" class="rail-links">

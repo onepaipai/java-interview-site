@@ -171,8 +171,7 @@ async function remove(a: Account) {
         <div class="account-identity">
           <span class="account-avatar">{{ a.username.slice(0, 1).toUpperCase() }}</span>
           <div>
-            <strong>{{ a.username }}</strong
-            ><small v-if="a.id === userId">当前账号</small>
+            <strong>{{ a.username }}</strong><small v-if="a.id === userId">当前账号</small>
           </div>
         </div>
         <span class="account-role">{{ a.role === 'ADMIN' ? '管理员' : '普通账号' }}</span>
@@ -229,8 +228,8 @@ async function remove(a: Account) {
             placeholder="3–40 位字母、数字、下划线或短横线"
         /></label>
         <div v-if="mode !== 'rename'" class="form-field">
-          <label for="account-password">{{ mode === 'create' ? '初始密码' : '新密码' }}</label
-          ><span class="password-input"
+          <label for="account-password">{{ mode === 'create' ? '初始密码' : '新密码' }}</label><span
+            class="password-input"
             ><input
               id="account-password"
               v-model="password"

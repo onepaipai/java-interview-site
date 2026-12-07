@@ -213,8 +213,7 @@ const {
             <summary>
               <span class="knowledge-result-rank" aria-hidden="true">{{
                 String(n + 1).padStart(2, '0')
-              }}</span
-              ><span class="knowledge-result-title"
+              }}</span><span class="knowledge-result-title"
                 ><span class="knowledge-source-kind"
                   >{{ knowledgeKindLabels[group.kind] }} ·
                   {{ group.chunks.length }} 个命中片段</span
@@ -361,8 +360,9 @@ const {
               >
             </button>
             <div class="knowledge-source-meta">
-              <span>{{ knowledgeKindLabels[source.kind] }}</span
-              ><small>{{ source.chunks }} 个片段</small>
+              <span>{{ knowledgeKindLabels[source.kind] }}</span><small
+                >{{ source.chunks }} 个片段</small
+              >
             </div>
             <div class="knowledge-source-actions">
               <button
@@ -482,8 +482,11 @@ const {
                     : pendingVectors
                       ? '构建向量索引'
                       : '索引已就绪'
-                }}</button
-              ><button v-if="operation === 'index'" class="knowledge-index-stop" @click="stopIndex">
+                }}</button><button
+                v-if="operation === 'index'"
+                class="knowledge-index-stop"
+                @click="stopIndex"
+              >
                 停止</button
               ><small class="knowledge-service-footnote"
                 >自动分批构建直到完成，每批 16 个片段；期间仍可使用关键词检索。</small

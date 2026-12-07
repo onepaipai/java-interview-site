@@ -27,9 +27,9 @@ docs/
 
 | 文档 | 用途 |
 | --- | --- |
-| [脚本说明](guide/scripts.md) | 脚本分组、verify 清单与 archive 归档说明 |
+| [脚本说明](guide/scripts.md) | 内容生成与校验脚本、本地启停辅助 |
 | [部署目录说明](guide/deploy-directory.md) | `deploy/` 目录内的脚本与配置清单 |
-| [测试指南](guide/testing.md) | 可复现测试命令、隔离要求与历轮验证范围 |
+| [验证指南](guide/testing.md) | CI 检查项、本地复现命令与证据边界 |
 | [部署说明](guide/deployment.md) | 部署、备份、恢复、上线验收与运行诊断 |
 | [AI 与 RAG](guide/ai-rag.md) | 模型配置、检索机制、数据发送范围和运行限制 |
 

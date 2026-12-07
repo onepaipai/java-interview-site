@@ -263,8 +263,7 @@ defineExpose({ insert, focus: () => view?.focus() });
   <div class="markdown-editor" :class="{ compact }" @dragover.prevent>
     <div class="md-editor-heading">
       <div>
-        <strong>{{ compact ? '题目内容' : '回答内容' }}</strong
-        ><span>Markdown</span>
+        <strong>{{ compact ? '题目内容' : '回答内容' }}</strong><span>Markdown</span>
       </div>
       <div class="segmented editor-view-switch">
         <button type="button" :class="{ active: mode === 'edit' }" @click="mode = 'edit'">
@@ -409,8 +408,9 @@ defineExpose({ insert, focus: () => view?.focus() });
       </div>
     </div>
     <div class="md-editor-footer">
-      <span>{{ imageBusy ? '正在上传图片…' : 'Markdown · 支持粘贴、拖入或上传图片' }}</span
-      ><small>{{ modelValue.length.toLocaleString() }} / {{ maxLength.toLocaleString() }}</small>
+      <span>{{ imageBusy ? '正在上传图片…' : 'Markdown · 支持粘贴、拖入或上传图片' }}</span><small
+        >{{ modelValue.length.toLocaleString() }} / {{ maxLength.toLocaleString() }}</small
+      >
     </div>
   </div>
 </template>

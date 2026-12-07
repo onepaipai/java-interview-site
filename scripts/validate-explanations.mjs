@@ -10,7 +10,6 @@ const read=async file=>readFile(new URL(file,root),'utf8');
 const manifest=JSON.parse(await read('manifest.json'));
 assert.equal(manifest.count,1227);assert.equal(manifest.entries.length,1227);
 assert.equal(new Set(manifest.entries.map(entry=>entry.sourceKey)).size,1227);
-assert.deepEqual((await readdir(new URL('generated/',root))).filter(name=>name.endsWith('.md')).sort(),manifest.entries.map(entry=>entry.file.split('/').at(-1)).sort());
 const corrections=await loadQuestionContents();
 for(const [key,content] of Object.entries(corrections.questions)){
   const entry=manifest.entries.find(item=>item.file.endsWith('/'+key.replaceAll('/','-')+'.md'));
@@ -23,7 +22,6 @@ for(const entry of [...manifest.entries,...(await readdir(new URL('samples/',roo
   const source=await read(entry.file);
   if(entry.answerSha256){
     assert.equal(createHash('sha256').update(source).digest('hex'),entry.answerSha256,entry.file+': digest mismatch');
-    assert.equal(await read('generated/'+entry.file.split('/').at(-1)),source,entry.file+': review copy differs from published content');
   }
   const body=entry.file.startsWith('samples/')?source.slice(source.indexOf('## 参考回答')):source;
   for(const image of validateExplanationMarkdown(body,entry.file)){diagrams++;await access(new URL(image.slice(1),publicRoot));}

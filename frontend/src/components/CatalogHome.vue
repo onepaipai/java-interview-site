@@ -163,8 +163,9 @@ function percentage(c: Category) {
         <ol>
           <li v-for="c in path.modules" :key="c.id">
             <button @click="emit('select', c)">
-              <span>{{ categoryName(c.name) }}</span
-              ><small>{{ c.question_count }} 题 <Icon name="right" :size="14" /></small>
+              <span>{{ categoryName(c.name) }}</span><small
+                >{{ c.question_count }} 题 <Icon name="right" :size="14"
+              /></small>
             </button>
           </li>
         </ol>

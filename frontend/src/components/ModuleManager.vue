@@ -314,8 +314,7 @@ onBeforeUnmount(() => {
           </div>
           <h2>{{ categoryName(c.name) }}</h2>
           <p>
-            <strong>{{ c.question_count }}</strong
-            ><span>道题目</span
+            <strong>{{ c.question_count }}</strong><span>道题目</span
             ><span v-if="!Number(c.question_count)" class="managed-module-empty">等待添加</span>
           </p>
         </button>

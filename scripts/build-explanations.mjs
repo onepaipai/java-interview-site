@@ -49,7 +49,7 @@ for (const module of seniorManifest.modules) {
 }
 
 for (const entry of oldManifest.entries) {
-  const source = await read('content/explanations/generated/' + path.basename(entry.file));
+  const source = await read('content/explanations/' + entry.file);
   let content = source;
   let references = (entry.references || []).map(normalize);
   const baseName = path.basename(entry.file);
@@ -110,9 +110,6 @@ for (const module of seniorManifest.modules) {
 assert.equal(new Set(artifacts.map(item => item.entry.sourceKey)).size, artifacts.length);
 assert.equal(new Set(artifacts.map(item => item.entry.file)).size, artifacts.length);
 const manifest = await publishExplanations(path.join(root, 'content/explanations/'), newVersion, artifacts);
-await mkdir(path.join(root, 'content/explanations/generated/'), { recursive: true });
-for (const { entry, content } of artifacts)
-  await write('content/explanations/generated/' + path.basename(entry.file), content);
 
 const coverage = JSON.parse(await read('content/explanations/coverage.json'));
 coverage.total = artifacts.length;

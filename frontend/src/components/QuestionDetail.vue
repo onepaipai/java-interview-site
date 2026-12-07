@@ -304,8 +304,9 @@ const emit = defineEmits<{
         <section class="question-section">
           <div class="question-toolbar">
             <div class="question-meta">
-              <span class="question-topic">{{ categoryName(selected.category) }}</span
-              ><span v-if="selected.tags.includes('senior-v1')" class="question-audience"
+              <span class="question-topic">{{ categoryName(selected.category) }}</span><span
+                v-if="selected.tags.includes('senior-v1')"
+                class="question-audience"
                 >进阶题库</span
               >
             </div>
@@ -406,8 +407,7 @@ const emit = defineEmits<{
               :aria-current="activeHeading === h.id ? 'location' : undefined"
               @click="navigateTo(h.id, $event)"
             >
-              <span>{{ outlineNumbers.get(h.id) }}</span
-              >{{ h.label }}
+              <span>{{ outlineNumbers.get(h.id) }}</span>{{ h.label }}
             </button>
           </details>
           <div
@@ -494,8 +494,9 @@ const emit = defineEmits<{
             :aria-current="activeHeading === h.id ? 'location' : undefined"
             @click="navigateTo(h.id)"
           >
-            <span class="outline-number">{{ outlineNumbers.get(h.id) }}</span
-            ><span>{{ h.label }}</span>
+            <span class="outline-number">{{ outlineNumbers.get(h.id) }}</span><span>{{
+              h.label
+            }}</span>
           </button>
         </li>
       </ol>

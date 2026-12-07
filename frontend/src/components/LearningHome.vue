@@ -111,8 +111,7 @@ function isDue(nextReview: string | null): boolean {
     <div v-else-if="weak.length" class="review-questions">
       <span class="muted">待复习 · 显示 {{ weak.length }} / {{ weakTotal }} 题</span>
       <button v-for="q in weak" :key="q.id" @click="emit('open', q.id)">
-        <span>{{ plainContent(q.title) }}</span
-        ><small
+        <span>{{ plainContent(q.title) }}</span><small
           >{{ isDue(q.next_review) ? '今日到期 · ' : ''
           }}{{ q.mastery === 'NO' ? '不会' : '模糊' }} →</small
         >

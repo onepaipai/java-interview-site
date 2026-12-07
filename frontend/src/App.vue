@@ -396,8 +396,7 @@ const {
                   <div>
                     <div class="row-title">{{ plain(q.title) }}</div>
                     <div class="question-row-labels">
-                      <span class="question-level">{{ q.difficulty }}</span
-                      ><span
+                      <span class="question-level">{{ q.difficulty }}</span><span
                         v-if="q.mastery && q.mastery !== 'NEW'"
                         class="question-mastery"
                         :class="'mastery-' + q.mastery"
@@ -440,8 +439,7 @@ const {
                   <div>
                     <div class="row-title">{{ plain(q.title) }}</div>
                     <div class="question-row-labels">
-                      <span class="question-level">{{ q.difficulty }}</span
-                      ><span
+                      <span class="question-level">{{ q.difficulty }}</span><span
                         v-if="q.mastery && q.mastery !== 'NEW'"
                         class="question-mastery"
                         :class="'mastery-' + q.mastery"

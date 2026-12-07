@@ -40,14 +40,3 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1
 <!-- content-status:start -->
 当前解析包为 `explanations-v38`，共 1227 道：1227 道题目级正文、0 道固定样例、0 道主题正文。独立正文不等于事实核验完成；审核台账中 50 道有完整事实审核证据，其余保持待审核。结构、案例执行、事实核验及人工合并分别记录在 [审核台账](../content/explanations/review-ledger.json)。
 <!-- content-status:end -->
-
-## 日志维护
-
-运行日志不进入交付包。可预览再清理旧日志：
-
-```powershell
-.\scripts\clean-logs.ps1 -OlderThanHours 24 -WhatIf
-.\scripts\clean-logs.ps1 -OlderThanHours 24
-```
-
-脚本保留常规本地服务日志、近期日志和被占用文件；跳过依赖、发布包、备份和符号链接。数据库、图片及配置不在清理范围内。
